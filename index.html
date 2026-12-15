@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NOEL AHIHI 🎄❤️</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0b192c 0%, #02040a 100%);
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      touch-action: manipulation;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    h1.title {
+      position: fixed;
+      top: 4vh;
+      width: 100%;
+      text-align: center;
+      color: #fff;
+      font-size: clamp(1.2rem, 5vw, 2rem);
+      text-shadow: 0 0 10px #ff0055, 0 0 20px #ff0055;
+      letter-spacing: 3px;
+      font-weight: 400;
+      pointer-events: none;
+      user-select: none;
+      z-index: 5;
+    }
+
+    /* --- 3 KHUNG ẢNH POLAROID QUANH CÂY THÔNG --- */
+    .photo-gallery {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .polaroid {
+      position: absolute;
+      background: #fff;
+      padding: 6px 6px 20px 6px;
+      border-radius: 6px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7), 0 0 15px rgba(255, 255, 255, 0.35);
+      width: clamp(78px, 18vw, 125px);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+    }
+    .polaroid span {
+      display: block;
+      text-align: center;
+      font-size: clamp(0.6rem, 2.2vw, 0.75rem);
+      color: #333;
+      font-weight: 600;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .polaroid:hover {
+      transform: scale(1.12) rotate(0deg) !important;
+      box-shadow: 0 12px 30px rgba(255, 42, 109, 0.8);
+      z-index: 20;
+    }
+    .p1 {
+      top: 13vh;
+      left: 5vw;
+      transform: rotate(-8deg);
+      animation: sway1 3.5s ease-in-out infinite;
+    }
+    .p2 {
+      top: 15vh;
+      right: 5vw;
+      transform: rotate(7deg);
+      animation: sway2 4s ease-in-out infinite;
+    }
+    .p3 {
+      bottom: 18vh;
+      left: 6vw;
+      transform: rotate(6deg);
+      animation: sway1 3.8s ease-in-out infinite;
+    }
+    @keyframes sway1 {
+      0%, 100% { transform: translateY(0) rotate(-7deg); }
+      50% { transform: translateY(-7px) rotate(-4deg); }
+    }
+    @keyframes sway2 {
+      0%, 100% { transform: translateY(0) rotate(7deg); }
+      50% { transform: translateY(-7px) rotate(4deg); }
+    }
+
+    /* Khung phóng to ảnh khi bấm vào */
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .photo-lightbox.active {
+      display: flex;
+    }
+    .lightbox-frame {
+      background: #fff;
+      padding: 12px 12px 24px 12px;
+      border-radius: 12px;
+      max-width: 90vw;
+      max-height: 75vh;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(255, 94, 126, 0.6);
+      animation: popIn 0.25s ease;
+    }
+    .lightbox-frame img {
+      max-width: 100%;
+      max-height: 60vh;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .lightbox-caption {
+      margin-top: 12px;
+      color: #b3002d;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* --- NÚT MỞ BỘ CÂU HỎI --- */
+    .envelope-wrapper {
+      position: fixed;
+      bottom: 8vh;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      animation: float 2.5s ease-in-out infinite;
+    }
+    .envelope-btn {
+      background: linear-gradient(135deg, #ff2a6d, #ff5e7e);
+      color: white;
+      border: 2px solid #fff;
+      padding: 14px 26px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      box-shadow: 0 0 25px rgba(255, 42, 109, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* --- KHUNG BỘ CÂU HỎI (MODAL) --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .quiz-card {
+      background: #fff9f2;
+      color: #2b1d1d;
+      width: 100%;
+      max-width: 420px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 42, 109, 0.35);
+      border: 3px solid #ff5e7e;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #f3d5dc;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 33.33%;
+      background: linear-gradient(90deg, #ff2a6d, #ff8fa3);
+      transition: width 0.3s ease;
+    }
+    .step-label {
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #b3002d;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .option-btn {
+      background: #fff;
+      border: 2px solid #f2c6d0;
+      color: #333;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .option-btn:hover, .option-btn:active {
+      background: #ffe5ec;
+      border-color: #ff2a6d;
+      transform: translateX(4px);
+    }
+
+    .custom-input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .custom-input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .custom-input:focus {
+      border-color: #ff2a6d;
+    }
+    .btn-next-custom {
+      background: #ff2a6d;
+      color: white;
+      border: none;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Màn hình tổng kết & trạng thái gửi email */
+    .result-box {
+      display: none;
+      text-align: center;
+    }
+    .result-box.active {
+      display: block;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .status-badge.success {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .status-badge.error {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .summary-card {
+      text-align: left;
+      background: #fff;
+      border: 1.5px dashed #ff5e7e;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0 18px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-line;
+    }
+    .btn-close {
+      width: 100%;
+      background: #b3002d;
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="title">MERRY CHRISTMAS</h1>
+  <canvas id="canvas"></canvas>
+
+  <!-- 3 KHUNG ẢNH KỶ NIỆM (ĐỔI TÊN FILE ẢNH & CHÚ THÍCH TẠI ĐÂY) -->
+  <div class="photo-gallery">
+    <div class="polaroid p1" onclick="openLightbox('anh1.jpg', 'EM XINH ❤️')">
+      <img src="anh1.jpg" alt="Ảnh 1">
+      <span>EM ❤️</span>
+    </div>
+    <div class="polaroid p2" onclick="openLightbox('anh2.jpg', 'Nụ cười xinh nhất của em ✨')">
+      <img src="anh2.jpg" alt="Ảnh 2">
+      <span>LÀ EM ✨</span>
+    </div>
+    <div class="polaroid p3" onclick="openLightbox('anh3.jpg', 'Giáng sinh này mình bên nhau nhé 🎄')">
+      <img src="anh3.jpg" alt="Ảnh 3">
+      <span>VẪN LÀ EM 🎄</span>
+    </div>
+  </div>
+
+  <!-- Khung phóng to ảnh khi bấm vào -->
+  <div class="photo-lightbox" id="photoLightbox" onclick="this.classList.remove('active')">
+    <div class="lightbox-frame" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="Phóng to">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <div class="envelope-wrapper" id="openQuizBtn">
+    <div class="envelope-btn">
+      <span>💌</span>
+      <span>Trả lời giúp anh 3 câu hỏi nhé!</span>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="quizModal">
+    <div class="quiz-card">
+      <!-- Khu vực hiển thị câu hỏi -->
+      <div id="questionContainer">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="step-label" id="stepLabel">Câu 1 / 3</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="custom-input-group">
+          <input type="text" class="custom-input" id="customInput" placeholder="Hoặc tự nhập ý của em ở đây...">
+          <button class="btn-next-custom" id="customSubmitBtn">Chọn</button>
+        </div>
+      </div>
+
+      <!-- Khu vực tổng kết sau khi trả lời xong -->
+      <div class="result-box" id="resultBox">
+        <div style="font-size: 2.8rem; margin-bottom: 6px;">🥰🎄</div>
+        <h3 style="color: #b3002d; margin-bottom: 10px;">Cảm ơn công chúa nhé!</h3>
+        <div class="status-badge" id="emailStatus">⏳ Đang gửi bí mật về cho anh...</div>
+
+        <div class="summary-card" id="summaryContent"></div>
+
+        <button class="btn-close" id="closeModalBtn">Ngắm cây thông tiếp 🎄</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openLightbox(src, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption;
+      document.getElementById('photoLightbox').classList.add('active');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      /* =======================================================
+         1. LINK FORMSPREE CỦA BẠN
+         ======================================================= */
+      const FORMSPREE_URL = "https://formspree.io/f/xkjbbqjl";
+
+      /* =======================================================
+         2. DANH SÁCH 3 CÂU HỎI SỞ THÍCH
+         ======================================================= */
+      const questions = [
+        {
+          title: "1. Tối Noel này em muốn tụi mình 'chén' món nào nhất?",
+          options: [
+            "🍕 Pizza (Nóng hổi, phô mai kéo sợi béo ngậy)",
+            "🥩 Steak (Bít tết xịn xò, không gian lãng mạn)",
+            "🍲 Lẩu (Xì xụp ấm áp giữa trời đông)",
+            "😋 Món nào đi cùng anh cũng ngon hết!"
+          ]
+        },
+        {
+          title: "2. Thể loại phim nào khiến em hứng thú nhất?",
+          options: [
+            "💕 Phim tình cảm, lãng mạn, chữa lành (Rom-com)",
+            "😂 Phim hài hước, vui nhộn để cười thả ga",
+            "👻 Phim kinh dị / giật gân (để có cớ ôm anh 🤭)",
+            "💥 Phim hành động / viễn tưởng kỹ xảo mãn nhãn"
+          ]
+        },
+        {
+          title: "3. Điều em muốn nhắn nhủ hoặc đòi hỏi anh dịp Noel này?",
+          options: [
+            "📸 Phải chụp cho em thật nhiều ảnh đẹp!",
+            "⏰ Đón em đúng giờ và không được làm em giận",
+            "❤️ Chỉ cần ở bên cạnh em là đủ rồi",
+            "🎁 Bí mật, gặp rồi em nói!"
+          ]
+        }
+      ];
+
+      let currentStep = 0;
+      const userAnswers = [];
+
+      const openQuizBtn = document.getElementById('openQuizBtn');
+      const quizModal = document.getElementById('quizModal');
+      const questionContainer = document.getElementById('questionContainer');
+      const resultBox = document.getElementById('resultBox');
+      const progressFill = document.getElementById('progressFill');
+      const stepLabel = document.getElementById('stepLabel');
+      const questionText = document.getElementById('questionText');
+      const optionsList = document.getElementById('optionsList');
+      const customInput = document.getElementById('customInput');
+      const customSubmitBtn = document.getElementById('customSubmitBtn');
+      const summaryContent = document.getElementById('summaryContent');
+      const emailStatus = document.getElementById('emailStatus');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      function renderQuestion() {
+        const q = questions[currentStep];
+        stepLabel.textContent = `Câu ${currentStep + 1} / ${questions.length}`;
+        progressFill.style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+        questionText.textContent = q.title;
+        customInput.value = '';
+
+        optionsList.innerHTML = '';
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = opt;
+          btn.onclick = () => selectAnswer(opt);
+          optionsList.appendChild(btn);
+        });
+      }
+
+      function selectAnswer(answerText) {
+        userAnswers.push({
+          question: questions[currentStep].title,
+          answer: answerText
+        });
+
+        currentStep++;
+        if (currentStep < questions.length) {
+          renderQuestion();
+        } else {
+          finishAndSendEmail();
+        }
+      }
+
+      customSubmitBtn.addEventListener('click', () => {
+        const val = customInput.value.trim();
+        if (val) {
+          selectAnswer("✍️ " + val);
+        }
+      });
+
+      // Tự động gửi kết quả về Email qua Formspree
+      async function finishAndSendEmail() {
+        questionContainer.style.display = 'none';
+        resultBox.classList.add('active');
+
+        let text = "";
+        const payload = {
+          _subject: "🎄 Kết quả khảo sát sở thích Noel từ người yêu!"
+        };
+
+        userAnswers.forEach((item, index) => {
+          text += `${item.question}\n👉 ${item.answer}\n\n`;
+          payload[`Cau_${index + 1}`] = `${item.question} -> ${item.answer}`;
+        });
+
+        summaryContent.textContent = text.trim();
+        openQuizBtn.querySelector('.envelope-btn span:last-child').textContent = "Xem lại câu trả lời 💌";
+
+        try {
+          const response = await fetch(FORMSPREE_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.ok) {
+            emailStatus.textContent = "✅ Đã gửi thẳng tới Email của anh rồi nha!";
+            emailStatus.className = "status-badge success";
+          } else {
+            throw new Error("Gửi thất bại");
+          }
+        } catch (error) {
+          emailStatus.textContent = "⚠️ Chưa gửi được tự động (kiểm tra lại mã Formspree)";
+          emailStatus.className = "status-badge error";
+        }
+      }
+
+      openQuizBtn.addEventListener('click', () => {
+        quizModal.classList.add('active');
+        if (currentStep === 0 && userAnswers.length === 0) {
+          renderQuestion();
+        }
+      });
+
+      closeModalBtn.addEventListener('click', () => {
+        quizModal.classList.remove('active');
+      });
+
+      /* =======================================================
+         3. HIỆU ỨNG CÂY THÔNG NOEL 3D
+         ======================================================= */
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let treeRadius, treeHeight;
+      const particles = [];
+      const snow = [];
+      const colors = ['#ff2a6d', '#05d9e8', '#f9c80e', '#ff9f1c', '#2ec4b6', '#ffffff'];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const minDim = Math.min(width, height);
+        treeRadius = minDim * 0.25;
+        treeHeight = height * 0.48;
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      const particleCount = 650;
+      for (let i = 0; i < particleCount; i++) {
+        const progress = i / particleCount;
+        particles.push({
+          progress,
+          angle: progress * Math.PI * 24,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 2.2 + 1.2
+        });
+      }
+
+      for (let i = 0; i < 120; i++) {
+        snow.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.5 + 1,
+          speed: Math.random() * 1 + 0.5
+        });
+      }
+
+      let rotation = 0;
+
+      function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+        let rot = Math.PI / 2 * 3;
+        let step = Math.PI / spikes;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerRadius);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
+          rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#ffe600';
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = '#ffe600';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        rotation += 0.014;
+
+        const centerX = width / 2;
+        const centerY = height * 0.44;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        snow.forEach(s => {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          s.y += s.speed;
+          if (s.y > height) {
+            s.y = -5;
+            s.x = Math.random() * width;
+          }
+        });
+
+        ctx.font = `bold ${Math.max(16, treeRadius * 0.16)}px "Segoe UI", sans-serif`;
+        ctx.fillStyle = '#ffe600';
+        ctx.textAlign = 'center';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#ff9f1c';
+        ctx.fillText('For You ❤️', centerX, centerY + treeHeight / 2 + 28);
+        ctx.shadowBlur = 0;
+
+        const projected = particles.map(p => {
+          const currentAngle = p.angle + rotation;
+          const r = p.progress * treeRadius;
+          const yOffset = (p.progress - 0.5) * treeHeight;
+
+          const x = Math.cos(currentAngle) * r;
+          const z = Math.sin(currentAngle) * r;
+          const scale = 400 / (400 + z);
+
+          return {
+            x: centerX + x * scale,
+            y: centerY + yOffset * scale,
+            z,
+            scale,
+            color: p.color,
+            size: p.size
+          };
+        }).sort((a, b) => b.z - a.z);
+
+        projected.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.scale, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = p.color;
+          ctx.fill();
+        });
+        ctx.shadowBlur = 0;
+
+        const starSize = Math.max(12, treeRadius * 0.11);
+        drawStar(centerX, centerY - treeHeight / 2 - starSize, 5, starSize, starSize * 0.45);
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    });
+  </script>
+</body>
+</html>
